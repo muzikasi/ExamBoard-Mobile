@@ -6,6 +6,15 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { verifyOTP, resendOTPCode } from '../api/auth.js'
 
+const normalizeMessage = (value) => {
+  if (typeof value === 'string') return value
+  if (Array.isArray(value)) return value.join(', ')
+  if (value && typeof value === 'object') {
+    return value.message || value.error || JSON.stringify(value)
+  }
+  return ''
+}
+
 export default function VerifyEmailScreen({ navigation }) {
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
@@ -41,11 +50,11 @@ export default function VerifyEmailScreen({ navigation }) {
     setSuccess('')
     try {
       const data = await verifyOTP({ email, otp })
-      setSuccess(data.message)
+      setSuccess(normalizeMessage(data.message || 'Email verified successfully'))
       await AsyncStorage.removeItem('pendingEmail')
       setTimeout(() => navigation.navigate('Login'), 2000)
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      setError(normalizeMessage(err.response?.data?.message || err.response?.data || 'Something went wrong'))
     } finally {
       setLoading(false)
     }
@@ -57,11 +66,11 @@ export default function VerifyEmailScreen({ navigation }) {
     setError('')
     try {
       const data = await resendOTPCode({ email })
-      setResendSuccess(data.message)
+      setResendSuccess(normalizeMessage(data.message || 'OTP resent successfully'))
       setResendCountdown(60)
       startResendCountdown()
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong')
+      setError(normalizeMessage(err.response?.data?.message || err.response?.data || 'Something went wrong'))
     } finally {
       setResendLoading(false)
     }

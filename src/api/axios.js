@@ -1,8 +1,9 @@
 import axios from 'axios'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import config from '../config.js'
 
 const instance = axios.create({
-  baseURL: 'http://192.168.1.2:5000/api',
+  baseURL: config.BASE_URL,
 })
 
 instance.interceptors.request.use(async (config) => {
